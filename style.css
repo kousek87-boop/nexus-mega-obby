@@ -1,0 +1,123 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #101020;
+}
+
+canvas {
+    display: block;
+}
+
+#menu {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    background: linear-gradient(135deg, #11112c, #442080);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+    gap: 22px;
+}
+
+#menu h1 {
+    font-size: clamp(32px, 7vw, 65px);
+    color: #00eeff;
+    text-shadow: 0 0 20px #00eeff;
+}
+
+#menu p {
+    letter-spacing: 3px;
+}
+
+button {
+    border: none;
+    padding: 14px 25px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #00e5ff;
+    color: #101020;
+}
+
+button:active {
+    transform: scale(.94);
+}
+
+#hud {
+    display: none;
+    position: fixed;
+    z-index: 3;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    color: white;
+    background: #111c;
+    padding: 15px;
+    border-radius: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-weight: bold;
+}
+
+#controls {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 15px;
+    right: 15px;
+    z-index: 4;
+    justify-content: space-between;
+    align-items: end;
+    pointer-events: none;
+}
+
+#controls button {
+    pointer-events: auto;
+    width: 55px;
+    height: 55px;
+    padding: 0;
+    margin: 3px;
+    touch-action: none;
+}
+
+#jump {
+    width: 85px !important;
+    background: #ffcf32;
+}
+
+#winScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #08081eee;
+    color: white;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    text-align: center;
+}
+
+#winScreen h1 {
+    color: gold;
+    font-size: 48px;
+}
+
+.instructions {
+    line-height: 2;
+    font-size: 14px;
+}
+	

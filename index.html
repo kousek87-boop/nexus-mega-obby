@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS MEGA OBBY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="menu">
+        <h1>NEXUS MEGA OBBY</h1>
+        <p>100 STAGES. ONE CHAMPION.</p>
+        <button id="startButton">PLAY NOW</button>
+        <p class="instructions">
+            WASD / Arrow Keys = Move<br>
+            SPACE = Jump<br>
+            Avoid red obstacles!
+        </p>
+    </div>
+
+    <div id="hud">
+        <div>STAGE: <span id="stage">1</span> / 100</div>
+        <div>COINS: <span id="coins">0</span></div>
+        <div id="message">Reach the finish!</div>
+    </div>
+
+    <div id="controls">
+        <button id="left">◀</button>
+        <button id="forward">▲</button>
+        <button id="backward">▼</button>
+        <button id="right">▶</button>
+        <button id="jump">JUMP</button>
+    </div>
+
+    <div id="winScreen">
+        <h1>🏆 YOU WON!</h1>
+        <p>You completed all 100 stages!</p>
+        <button onclick="location.reload()">PLAY AGAIN</button>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+    }
+    </script>
+
+    <script type="module" src="game.js"></script>
+</body>
+</html>
