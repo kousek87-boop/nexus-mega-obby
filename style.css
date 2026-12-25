@@ -1,123 +1,233 @@
+/* NEXUS MEGA OBBY - ULTIMATE STYLE */
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 body {
     overflow: hidden;
     font-family: Arial, sans-serif;
-    background: #101020;
+    background: #79cfff;
+    color: white;
 }
 
+/* GAME CANVAS */
+
 canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
 }
 
-#menu {
+/* MAIN UI */
+
+#ui {
     position: fixed;
-    z-index: 5;
     inset: 0;
-    background: linear-gradient(135deg, #11112c, #442080);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: white;
+    pointer-events: none;
+    text-shadow: 0 2px 4px #111;
+}
+
+/* GAME TITLE */
+
+.logo {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(22px, 4vw, 42px);
+    font-weight: 1000;
     text-align: center;
-    gap: 22px;
+    color: white;
+    -webkit-text-stroke: 1px #17152d;
+    text-shadow:
+        0 4px #642be2,
+        0 7px 12px #111;
 }
 
-#menu h1 {
-    font-size: clamp(32px, 7vw, 65px);
-    color: #00eeff;
-    text-shadow: 0 0 20px #00eeff;
+/* STAGE COUNTER */
+
+#stage {
+    position: absolute;
+    top: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #101b48dd;
+    border: 2px solid #6ffaff;
+    border-radius: 14px;
+    padding: 10px 20px;
+    font-size: 20px;
+    font-weight: bold;
 }
 
-#menu p {
-    letter-spacing: 3px;
+/* SIDE BUTTONS */
+
+#side {
+    position: absolute;
+    top: 120px;
+    left: 12px;
+    display: grid;
+    gap: 10px;
+    pointer-events: auto;
 }
+
+/* BUTTON DESIGN */
 
 button {
-    border: none;
-    padding: 14px 25px;
+    border: 3px solid #a9eaff;
     border-radius: 12px;
-    font-size: 17px;
-    font-weight: bold;
+    padding: 12px 18px;
+    color: white;
+    font-weight: 900;
+    font-size: 16px;
+    background: linear-gradient(
+        #168dff,
+        #0647bc
+    );
     cursor: pointer;
-    background: #00e5ff;
-    color: #101020;
+    text-shadow: 0 2px #222;
+    box-shadow: 0 4px #102c71;
+    transition: 0.15s;
+}
+
+button:hover {
+    transform: scale(1.06);
+    filter: brightness(1.2);
 }
 
 button:active {
-    transform: scale(.94);
+    transform: scale(0.96);
 }
 
-#hud {
-    display: none;
-    position: fixed;
-    z-index: 3;
-    top: 15px;
-    left: 15px;
-    right: 15px;
-    color: white;
-    background: #111c;
-    padding: 15px;
-    border-radius: 12px;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+/* PROGRESS PANEL */
+
+#progress {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    background: #121849dd;
+    padding: 12px 16px;
+    border: 2px solid #a34cff;
+    border-radius: 14px;
+    width: 220px;
     font-weight: bold;
 }
 
-#controls {
-    display: none;
-    position: fixed;
-    bottom: 20px;
-    left: 15px;
-    right: 15px;
-    z-index: 4;
-    justify-content: space-between;
-    align-items: end;
-    pointer-events: none;
+/* PROGRESS BAR */
+
+.bar {
+    height: 12px;
+    background: #05091d;
+    border-radius: 10px;
+    margin-top: 8px;
+    overflow: hidden;
 }
 
-#controls button {
-    pointer-events: auto;
-    width: 55px;
-    height: 55px;
-    padding: 0;
-    margin: 3px;
-    touch-action: none;
+.fill {
+    height: 100%;
+    width: 1%;
+    background: linear-gradient(
+        90deg,
+        #d14cff,
+        #26eaff
+    );
+    border-radius: 10px;
+    transition: width 0.3s;
 }
 
-#jump {
-    width: 85px !important;
-    background: #ffcf32;
-}
+/* CONTROLS GUIDE */
 
-#winScreen {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: #08081eee;
-    color: white;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 25px;
+#help {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #10152dcc;
+    border-radius: 14px;
+    padding: 12px 20px;
     text-align: center;
+    font-weight: bold;
+    line-height: 1.5;
 }
 
-#winScreen h1 {
-    color: gold;
-    font-size: 48px;
+/* PLAY BUTTON */
+
+#start {
+    pointer-events: auto;
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    padding: 17px 28px;
+    background: linear-gradient(
+        #26eaff,
+        #1261ff
+    );
+    font-size: 22px;
+    white-space: nowrap;
 }
 
-.instructions {
-    line-height: 2;
-    font-size: 14px;
+/* WIN MESSAGE */
+
+#message {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 25px;
+    font-weight: bold;
+    background: #111b4eee;
+    padding: 20px 26px;
+    border-radius: 16px;
+    display: none;
+    text-align: center;
+    border: 3px solid gold;
 }
-	
+
+/* MOBILE CONTROLS */
+
+#mobile {
+    display: none;
+    position: absolute;
+    bottom: 100px;
+    right: 12px;
+    gap: 6px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+    width: 150px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 700px) {
+
+    #help {
+        display: none;
+    }
+
+    #mobile {
+        display: flex;
+    }
+
+    #side button {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    #progress {
+        width: 160px;
+        font-size: 12px;
+    }
+
+    #start {
+        font-size: 17px;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+}
