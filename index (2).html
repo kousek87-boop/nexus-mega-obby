@@ -1,94 +1,61 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXUS MEGA OBBY — Ultimate Parkour</title>
-<style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#79cfff;font-family:Arial,sans-serif;color:#fff}
-#ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #111}
-.logo{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,42px);font-weight:1000;text-align:center;-webkit-text-stroke:1px #17152d;text-shadow:0 4px #642be2}
-#stage{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#101b48dd;border:2px solid #6ffaff;border-radius:14px;padding:10px 20px;font-weight:bold}
-#side{position:absolute;top:120px;left:12px;display:grid;gap:8px;pointer-events:auto}
-button{border:3px solid #a9eaff;border-radius:12px;padding:10px 15px;color:white;font-weight:900;font-size:16px;background:linear-gradient(#168dff,#0647bc);cursor:pointer;text-shadow:0 2px #222;box-shadow:0 4px #102c71}
-button:hover{filter:brightness(1.15)}
-#progress{position:absolute;bottom:18px;left:18px;background:#121849dd;padding:12px 16px;border:2px solid #a34cff;border-radius:14px;width:220px}
-.bar{height:12px;background:#05091d;border-radius:10px;margin-top:8px;overflow:hidden}.fill{height:100%;width:1%;background:linear-gradient(90deg,#d14cff,#26eaff)}
-#help{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#10152dcc;border-radius:14px;padding:12px 20px;text-align:center;font-weight:bold;line-height:1.5}
-#start{pointer-events:auto;position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);padding:17px 28px;background:linear-gradient(#26eaff,#1261ff);font-size:22px;white-space:nowrap}
-#message{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:bold;background:#111b4eee;padding:20px 26px;border-radius:16px;display:none;text-align:center}
-#mobile{display:none;position:absolute;bottom:100px;right:12px;gap:6px;pointer-events:auto;flex-wrap:wrap;width:150px}
-@media(max-width:700px){#help{display:none}#mobile{display:flex}#side button{font-size:12px;padding:8px}#progress{width:160px;font-size:12px}#start{font-size:17px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS MEGA OBBY</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="ui">
-<div class="logo">👑 NEXUS MEGA OBBY</div><div id="stage">STAGE 1 / 100</div>
-<div id="side"><button onclick="resetPlayer()">↻ RESET</button><button onclick="sprintMode=!sprintMode">⚡ SPRINT TOGGLE</button><button onclick="showHelp()">❔ CONTROLS</button></div>
-<div id="progress">PROGRESS: <span id="percent">1%</span><div class="bar"><div class="fill" id="fill"></div></div></div>
-<div id="help">W A S D — MOVE | MOUSE — LOOK<br>SPACE — JUMP / DOUBLE JUMP | SHIFT — SPRINT | R — RESET</div>
-<div id="message"></div><button id="start" onclick="startGame()">▶ PLAY NEXUS MEGA OBBY</button>
-<div id="mobile"><button ontouchstart="mobileForward=true" ontouchend="mobileForward=false">▲ FORWARD</button><button onclick="jump()">JUMP</button><button onclick="sprintMode=!sprintMode">SPRINT</button><button onclick="resetPlayer()">RESET</button></div>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
-<script>
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x79cfff);scene.fog=new THREE.Fog(0x79cfff,65,210);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,400);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x6475b8,2.2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(25,40,15);sun.castShadow=true;scene.add(sun);
-const clock=new THREE.Clock(),keys={};let yaw=0,pitch=-.12,velocity=new THREE.Vector3(),stage=1,jumps=0,sprintMode=false,started=false,mobileForward=false;
-let platforms=[],hazards=[],checkpoints=[],lastCheckpoint=new THREE.Vector3(0,1.1,0),finish;
-const colors=[0x00d9ff,0x8a38ff,0xff39c8,0x29e66b,0xffa629,0x286dff];
-function material(color,emissive=0){return new THREE.MeshStandardMaterial({color,roughness:.5,emissive,emissiveIntensity:.5})}
-function block(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-function makePlatform(x,y,z,w,d,color,number=0){let p=block(x,y,z,w,.65,d,color);p.userData.stage=number;platforms.push(p);return p}
-makePlatform(0,0,0,10,10,0x167cff);
-let px=0,py=0,pz=-8;
-for(let i=1;i<=100;i++){
- pz-=2.7+(i%6===0?1.1:0);px+=Math.sin(i*1.37)*1.45;py+=i%8===0?.55:i%5===0?-.25:.12;py=Math.max(-1,Math.min(13,py));
- const w=i%10===0?4.4:i%3===0?3.3:2.6,d=i%7===0?3.6:2.7;
- const p=makePlatform(px,py,pz,w,d,colors[i%colors.length],i);
- if(i%9===0){let bar=block(px,py+1.25,pz,w*.65,.25,.28,0xff2020);bar.userData.hazard=true;hazards.push(bar)}
- if(i%12===0){let ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.13,10,32),material(0x00ffff,0x00aaaa));ring.position.set(px,py+1.6,pz);ring.rotation.x=Math.PI/2;scene.add(ring)}
- if(i%10===0){let cp=block(px,py+1.1,pz,.65,1.7,.3,0xffd500);checkpoints.push({stage:i,pos:new THREE.Vector3(px,py+1.5,pz),mesh:cp})}
-}
-finish=makePlatform(px,py,pz-6,9,9,0xffd500,100);
-for(let i=0;i<40;i++){let cloud=block((Math.random()-.5)*120,Math.random()*9-5,-Math.random()*300,4+Math.random()*8,1,4+Math.random()*8,0xffffff);cloud.material.transparent=true;cloud.material.opacity=.25}
-// blocky avatar group
-const player=new THREE.Group();
-function part(x,y,z,w,h,d,c){let m=block(x,y,z,w,h,d,c);player.add(m);return m}
-part(0,1.25,0,.9,1.1,.5,0x202a49);part(0,2.05,0,.65,.65,.65,0xf0bd91);part(0,2.39,0,.68,.2,.68,0x5c2e17);
-part(-.25,.45,0,.32,.8,.35,0x151b31);part(.25,.45,0,.32,.8,.35,0x151b31);
-part(-.62,1.25,0,.28,.8,.3,0xf0bd91);part(.62,1.25,0,.28,.8,.3,0xf0bd91);
-scene.add(player);player.position.set(0,.4,0);
-function startGame(){started=true;document.getElementById('start').style.display='none';renderer.domElement.requestPointerLock?.()}
-renderer.domElement.addEventListener('click',()=>{if(started)renderer.domElement.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch-=e.movementY*.0018;pitch=Math.max(-.8,Math.min(.3,pitch))}});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyR')resetPlayer();if(e.code==='ShiftLeft')sprintMode=true});
-document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft')sprintMode=false});
-function jump(){if(started&&jumps<2){velocity.y=jumps===0?9:7.5;jumps++}}
-function resetPlayer(){player.position.copy(lastCheckpoint);velocity.set(0,0,0);jumps=0}
-function showHelp(){alert('WASD: move\\nMouse: camera\\nSpace: jump / double jump\\nShift: sprint\\nR: reset to checkpoint\\nAvoid red laser bars and reach stage 100!')}
-function loop(){
- requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);
- if(started){
- const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();
- if(keys.KeyW||keys.ArrowUp||mobileForward)move.add(f);if(keys.KeyS||keys.ArrowDown)move.sub(f);if(keys.KeyD||keys.ArrowRight)move.add(r);if(keys.KeyA||keys.ArrowLeft)move.sub(r);
- if(move.lengthSq())move.normalize();const speed=sprintMode?12:7.4;velocity.x=move.x*speed;velocity.z=move.z*speed;velocity.y-=23*dt;
- player.position.x+=velocity.x*dt;player.position.z+=velocity.z*dt;player.position.y+=velocity.y*dt;
- for(const p of platforms){let dx=Math.abs(player.position.x-p.position.x),dz=Math.abs(player.position.z-p.position.z);
- if(dx<p.geometry.parameters.width/2+.35&&dz<p.geometry.parameters.depth/2+.35&&velocity.y<=0&&player.position.y<=p.position.y+1.35&&player.position.y>=p.position.y-.5){
- player.position.y=p.position.y+1.02;velocity.y=0;jumps=0;
- if(p.userData.stage>stage){stage=p.userData.stage;document.getElementById('stage').textContent=`STAGE ${stage} / 100`}
- for(const cp of checkpoints)if(stage>=cp.stage)lastCheckpoint.copy(cp.pos);
- if(p===finish){document.getElementById('message').style.display='block';document.getElementById('message').innerHTML='🏆 YOU BEAT NEXUS MEGA OBBY!<br>100 / 100 stages!';started=false}
- }}
- for(const h of hazards)if(player.position.distanceTo(h.position)<1.35)resetPlayer();
- if(player.position.y<-18)resetPlayer();
- player.rotation.y=yaw;const camTarget=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,player.position.y+4.4,player.position.z+Math.cos(yaw)*8);camera.position.lerp(camTarget,.13);camera.lookAt(player.position.x,player.position.y+1.1,player.position.z);
- document.getElementById('percent').textContent=stage+'%';document.getElementById('fill').style.width=stage+'%';
- }
- renderer.render(scene,camera)
-}
-loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+
+  <div id="game-ui">
+    <div class="logo">👑 NEXUS MEGA OBBY</div>
+
+    <div id="stage">STAGE 1 / 100</div>
+
+    <div id="side">
+      <button id="resetBtn">↻ RESET</button>
+      <button id="sprintBtn">⚡ SPRINT</button>
+      <button id="helpBtn">❔ HELP</button>
+    </div>
+
+    <div id="stats">
+      <div>🪙 COINS: <span id="coins">0</span></div>
+      <div>🏆 STAGE: <span id="stageNumber">1</span></div>
+    </div>
+
+    <div id="progress">
+      PROGRESS: <span id="percent">1%</span>
+      <div class="bar">
+        <div class="fill" id="fill"></div>
+      </div>
+    </div>
+
+    <div id="help">
+      W A S D — MOVE<br>
+      MOUSE — CAMERA<br>
+      SPACE — JUMP / DOUBLE JUMP<br>
+      SHIFT — SPRINT<br>
+      R — RESET
+    </div>
+
+    <div id="message"></div>
+
+    <button id="start">▶ PLAY NEXUS MEGA OBBY</button>
+
+    <div id="mobile">
+      <button id="forwardBtn">▲</button>
+      <button id="leftBtn">◀</button>
+      <button id="jumpBtn">JUMP</button>
+      <button id="rightBtn">▶</button>
+      <button id="backBtn">▼</button>
+      <button id="mobileSprint">⚡</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+  <script src="game.js"></script>
+
+</body>
+</html>
